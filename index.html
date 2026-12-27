@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>MediLink — Emergency Identification Prototype</title>
+<style>
+:root{
+  --bg:#eef6f5; --card:#ffffff; --ink:#0b2e2b; --muted:#51706c; --line:#cfe3e0;
+  --teal:#007a72; --teal-d:#005f59; --teal-soft:#dff2ef; --red:#c81e1e; --red-soft:#fdecec;
+  --amber:#b45309; --amber-soft:#fef3c7; --green:#15803d; --green-soft:#dcfce7;
+  --radius:16px; --shadow:0 2px 10px rgba(0,80,74,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#071c1a;--card:#0d2b28;--ink:#e6f4f2;--muted:#9fc0bb;--line:#1e4540;--teal:#14b8a6;--teal-d:#2dd4bf;--teal-soft:#123b36;--red:#f87171;--red-soft:#3b1616;--amber:#fbbf24;--amber-soft:#3a2c08;--green:#4ade80;--green-soft:#12351f;--shadow:none}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input{font:inherit;min-height:48px}
+button{cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 48px}
+header.top{background:linear-gradient(135deg,#005f59,#00877c);color:#fff;padding:22px 0 18px}
+header.top .wrap{padding-bottom:0}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:52px;height:52px;border-radius:14px;background:#fff;display:grid;place-items:center;flex:none}
+h1{margin:0;font-size:clamp(28px,5vw,40px);letter-spacing:-.5px}
+.tag{margin:2px 0 0;opacity:.92;font-size:15px}
+.demo-badge{margin-left:auto;background:#facc15;color:#422006;font-weight:800;padding:8px 14px;border-radius:999px;font-size:13px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.toolbar button{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:10px 18px;font-weight:700}
+.toolbar button.on{background:#fff;color:#005f59}
+nav.tabs{background:var(--bg);padding:12px 0 8px;display:flex;gap:8px;flex-wrap:wrap}
+nav.tabs a{flex:none;text-decoration:none;color:var(--teal-d);background:var(--card);border:1.5px solid var(--line);padding:12px 18px;border-radius:999px;font-weight:700;min-height:48px;display:inline-flex;align-items:center}
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0;scroll-margin-top:16px}
+h2{margin:0 0 6px;font-size:22px}
+h3{margin:18px 0 8px;font-size:17px}
+.sub{color:var(--muted);margin:0 0 16px}
+.grid{display:grid;gap:14px}
+@media(min-width:760px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:12px;padding:14px 20px;font-weight:800;font-size:16px;width:100%}
+.btn:active{transform:scale(.99)}
+.btn.secondary{background:var(--teal-soft);color:var(--teal-d);border:1.5px solid var(--teal)}
+.btn.danger{background:var(--red)}
+.btn.ghost{background:transparent;color:var(--teal-d);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+label{font-weight:700;display:block;margin:12px 0 6px}
+select,input[type=text]{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:800}
+.pill.red{background:var(--red-soft);color:var(--red)}
+.pill.amber{background:var(--amber-soft);color:var(--amber)}
+.pill.green{background:var(--green-soft);color:var(--green)}
+.pill.teal{background:var(--teal-soft);color:var(--teal-d)}
+.method{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:16px;text-align:left;width:100%}
+.method strong{display:block;font-size:17px;margin:6px 0 2px}
+.method span{color:var(--muted);font-size:14px}
+.method .ic{font-size:26px}
+.method:hover{border-color:var(--teal)}
+.alert{border-radius:12px;padding:14px 16px;margin:14px 0;font-weight:600}
+.alert.red{background:var(--red-soft);color:var(--red);border:1.5px solid var(--red)}
+.alert.amber{background:var(--amber-soft);color:var(--amber);border:1.5px solid var(--amber)}
+.alert.green{background:var(--green-soft);color:var(--green);border:1.5px solid var(--green)}
+.alert.teal{background:var(--teal-soft);color:var(--teal-d);border:1.5px solid var(--teal)}
+.hidden{display:none!important}
+.ecard{border:3px solid var(--teal);border-radius:18px;overflow:hidden}
+.ecard-head{display:flex;gap:16px;align-items:center;padding:18px;background:var(--teal-soft);flex-wrap:wrap}
+.avatar{width:72px;height:72px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:900;flex:none}
+.ecard-head h3{margin:0;font-size:24px}
+.blood{margin-left:auto;text-align:center;background:var(--red);color:#fff;border-radius:14px;padding:10px 20px}
+.blood b{font-size:34px;display:block;line-height:1}
+.blood span{font-size:12px;font-weight:800;letter-spacing:1px}
+.ecard-body{padding:18px}
+.donot{background:var(--red);color:#fff;border-radius:12px;padding:16px;font-size:19px;font-weight:900;text-align:center;margin-bottom:14px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:12px 0}
+.kv dt{color:var(--muted);font-weight:700}
+.kv dd{margin:0;font-weight:600}
+@media(max-width:520px){.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}.blood{margin-left:0}}
+.scanbox{text-align:center;padding:26px;border:2px dashed var(--teal);border-radius:14px;margin:14px 0}
+.ring{width:84px;height:84px;margin:0 auto 12px;border-radius:50%;border:8px solid var(--teal-soft);border-top-color:var(--teal);animation:spin 0.9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.ring{animation:none}html{scroll-behavior:auto}}
+.countdown{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--red)}
+.cas{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.cas .who{flex:1;min-width:160px}
+.cas .who small{display:block;color:var(--muted)}
+.triage{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.triage button{flex:1;min-width:76px;border:0;border-radius:12px;padding:14px 8px;font-weight:900;color:#fff}
+.t-red{background:#dc2626}.t-yellow{background:#eab308;color:#422006!important}.t-green{background:#16a34a}.t-black{background:#1f2937}
+.triage button.sel{outline:4px solid var(--ink);outline-offset:2px}
+.hosp{border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.hosp.rec{border-color:var(--teal);border-width:2.5px}
+.log{list-style:none;margin:0;padding:0}
+.log li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.log time{color:var(--muted);font-variant-numeric:tabular-nums;margin-right:8px}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{padding:10px 0 10px 30px;position:relative;border-left:3px solid var(--line);margin-left:8px}
+.timeline li::before{content:"";position:absolute;left:-9px;top:16px;width:15px;height:15px;border-radius:50%;background:var(--line)}
+.timeline li.done{border-left-color:var(--teal)}
+.timeline li.done::before{background:var(--teal)}
+.steps li{margin:8px 0}
+code{background:var(--teal-soft);padding:2px 8px;border-radius:6px;font-size:14px;word-break:break-all}
+footer{color:var(--muted);text-align:center;padding:24px 16px;font-size:14px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:999px;font-weight:700;z-index:50;max-width:92vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:160px}
+.small{font-size:13.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7.5-4.6-9.7-9.2C.7 8.4 2.6 5 6 5c2 0 3.4 1.1 4.2 2.3h3.6C14.6 6.1 16 5 18 5c3.4 0 5.3 3.4 3.7 6.8C19.5 16.4 12 21 12 21Z" fill="#007a72" opacity=".18"/><path d="M3 12h4l2-4 3 8 2.5-5H21" stroke="#c81e1e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <h1>MediLink</h1>
+        <p class="tag" data-i18n="tag">Emergency identification when the patient cannot speak</p>
+      </div>
+      <span class="demo-badge">DEMO — FICTIONAL PATIENTS</span>
+    </div>
+    <div class="toolbar">
+      <button id="langEn" class="on" onclick="setLang('en')">English</button>
+      <button id="langHi" onclick="setLang('hi')">हिन्दी</button>
+      <button onclick="readAloud()">🔊 <span data-i18n="read">Read emergency card aloud</span></button>
+      <button onclick="resetDemo()">↺ <span data-i18n="reset">Reset demo</span></button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<nav class="tabs" aria-label="Sections">
+  <a href="#access" data-i18n="navAccess">1 · Responder access</a>
+  <a href="#identify" data-i18n="navId">2 · Identify patient</a>
+  <a href="#card" data-i18n="navCard">3 · Emergency card</a>
+  <a href="#consent" data-i18n="navConsent">Consent Passport</a>
+  <a href="#calamity" data-i18n="navCalamity">Calamity mode</a>
+  <a href="#hospitals" data-i18n="navHosp">Hospital routing</a>
+  <a href="#family" data-i18n="navFamily">Family</a>
+  <a href="#audit" data-i18n="navLog">Audit log</a>
+  <a href="#github" data-i18n="navGh">GitHub Pages</a>
+</nav>
+
+<!-- 1 ACCESS -->
+<section id="access">
+  <h2 data-i18n="accessH">Responder access</h2>
+  <p class="sub" data-i18n="accessSub">Only verified responders can open an emergency record. If administrators are unavailable or incapacitated, delegated break-glass access opens a time-limited window — everything is logged and reviewed.</p>
+
+  <div id="signinBox">
+    <div class="grid g2">
+      <div>
+        <label for="responder" data-i18n="who">Sign in as (simulation)</label>
+        <select id="responder">
+          <option>Dr. S. Verma — Emergency Physician, City General</option>
+          <option>R. Yadav — Ambulance Officer, 108 Service</option>
+          <option>K. Singh — Incident Commander, District Disaster Team</option>
+          <option>M. Das — Emergency Desk Nurse, City General</option>
+        </select>
+      </div>
+      <div>
+        <label for="pin" data-i18n="pin">Device PIN (any 4 digits, demo)</label>
+        <input type="text" id="pin" inputmode="numeric" maxlength="4" placeholder="••••">
+      </div>
+    </div>
+    <p></p>
+    <button class="btn" onclick="signIn()" data-i18n="signin">Sign in as responder</button>
+  </div>
+
+  <div id="signedBox" class="hidden">
+    <div class="alert green" id="signedMsg"></div>
+    <h3 data-i18n="bgH">Break-glass emergency access</h3>
+    <p class="sub" data-i18n="bgSub">Use when the patient cannot consent and the usual administrator is unavailable. Access expires automatically; the family nominee is notified.</p>
+    <div class="grid g2">
+      <div>
+        <label for="incident" data-i18n="incident">Incident type</label>
+        <select id="incident">
+          <option>Road traffic accident</option>
+          <option>Mass casualty / calamity</option>
+          <option>Unconscious patient found</option>
+          <option>Cardiac / medical emergency</option>
+          <option>Disaster — administrator unavailable</option>
+        </select>
+      </div>
+      <div>
+        <label data-i18n="window">Access window</label>
+        <div class="countdown" id="countdown">— : — : —</div>
+      </div>
+    </div>
+    <p></p>
+    <div class="row">
+      <button class="btn danger" id="bgBtn" onclick="activateBreakGlass()" data-i18n="bgBtn">⚠ Activate break-glass access (2 hours)</button>
+      <button class="btn ghost hidden" id="bgEnd" onclick="endBreakGlass()" data-i18n="bgEnd">End access now</button>
+    </div>
+    <div id="bgStatus"></div>
+  </div>
+</section>
+
+<!-- 2 IDENTIFY -->
+<section id="identify">
+  <h2 data-i18n="idH">Identify the patient — identity ladder</h2>
+  <p class="sub" data-i18n="idSub">Never rely on one method. Injuries can defeat fingerprints and eye scans, so MediLink falls back step by step. Every match needs human confirmation before treatment.</p>
+
+  <label for="simTarget" data-i18n="simTarget">Demo: who is the unconscious patient in front of you?</label>
+  <select id="simTarget">
+    <option value="MED-100234">Anita Deshpande — MED-100234 (B+, penicillin allergy)</option>
+    <option value="MED-100235">Rajesh Kumar — MED-100235 (O+, cardiac)</option>
+    <option value="MED-100236">Meera Nair — MED-100236 (A−, pregnant)</option>
+    <option value="MED-100237">Aarav Shetty — MED-100237 (AB+, child, peanut allergy)</option>
+  </select>
+
+  <div class="row" style="margin-top:14px">
+    <button class="btn secondary" id="injuryToggle" onclick="toggleInjury()" aria-pressed="false">🩹 Simulate injured / burnt fingers: OFF</button>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <button class="method" onclick="scan('QR / NFC wristband')"><span class="ic">⌗</span><strong data-i18n="mQr">QR / NFC wristband or card</strong><span data-i18n="mQrS">Fastest — tap or scan the tag issued at enrolment</span></button>
+    <button class="method" onclick="scan('Fingerprint')"><span class="ic">◎</span><strong data-i18n="mFp">Fingerprint</strong><span data-i18n="mFpS">Consented enrolment template — not Aadhaar</span></button>
+    <button class="method" onclick="scan('Iris scan')"><span class="ic">👁</span><strong data-i18n="mIris">Iris scan</strong><span data-i18n="mIrisS">Works when hands are injured; needs an open eye</span></button>
+    <button class="method" onclick="unknownPatient()"><span class="ic">?</span><strong data-i18n="mUnknown">No match — unknown patient</strong><span data-i18n="mUnknownS">Create a temporary trauma ID, merge later</span></button>
+  </div>
+
+  <h3 data-i18n="manualH">Or enter patient ID / ABHA ID manually</h3>
+  <div class="row">
+    <input type="text" id="manualId" placeholder="e.g. MED-100234" aria-label="Patient ID">
+    <button class="btn secondary" onclick="manualLookup()" data-i18n="lookup">Look up</button>
+  </div>
+  <p class="small">Try MED-100234 · MED-100235 · MED-100236 · MED-100237</p>
+
+  <div id="scanArea"></div>
+</section>
+
+<!-- 3 CARD -->
+<section id="card">
+  <h2 data-i18n="cardH">Emergency card — one glance, 10 seconds</h2>
+  <p class="sub" data-i18n="cardSub">Blood group, “do not give” allergies and critical flags first. Big type for bright sunlight and gloves.</p>
+  <div id="cardArea">
+    <div class="alert teal" data-i18n="noPatient">No patient identified yet. Sign in, activate break-glass, then identify the patient above.</div>
+  </div>
+
+  <h3 data-i18n="safetyH">Clinical safety check — before giving any medicine</h3>
+  <p class="sub" data-i18n="safetySub">MediLink checks the medicine against allergies, conditions and pregnancy, and warns before harm is done.</p>
+  <div class="row">
+    <select id="medSelect" aria-label="Medicine">
+      <option>Penicillin</option><option>Amoxicillin</option><option>Paracetamol</option>
+      <option>Ibuprofen</option><option>Aspirin</option><option>Metformin</option>
+      <option>Insulin</option><option>Adrenaline</option><option>Sedative (midazolam)</option>
+    </select>
+    <button class="btn" onclick="checkMedicine()" data-i18n="check">Check safety</button>
+  </div>
+  <div id="safetyResult"></div>
+</section>
+
+<!-- CONSENT -->
+<section id="consent">
+  <h2 data-i18n="consentH">Emergency Consent Passport</h2>
+  <p class="sub" data-i18n="consentSub">The patient decides in advance, while healthy: “If I am unconscious, an authorised responder may see this much, for this long.” This is what ABHA-style consent cannot do when the patient cannot approve a request.</p>
+  <div id="consentArea">
+    <div class="alert teal" data-i18n="consentNone">Identify a patient to see their Consent Passport.</div>
+  </div>
+</section>
+
+<!-- CALAMITY -->
+<section id="calamity">
+  <h2 data-i18n="calH">Calamity mode — many casualties, no network</h2>
+  <p class="sub" data-i18n="calSub">Works offline on the responder’s device. Casualties get temporary trauma IDs and triage tags; records queue and sync when connectivity returns.</p>
+  <div class="row">
+    <button class="btn secondary" id="offlineToggle" onclick="toggleOffline()" aria-pressed="false">📶 Network: ONLINE</button>
+    <button class="btn" id="syncBtn" onclick="syncQueue()">⟳ Sync queued records (<span id="queueCount">0</span>)</button>
+  </div>
+  <label for="casName" data-i18n="casName">Casualty name (leave blank if unknown)</label>
+  <input type="text" id="casName" placeholder="Unknown">
+  <label data-i18n="triage">Triage category</label>
+  <div class="triage" id="triageRow">
+    <button class="t-red sel" onclick="pickTriage('RED — immediate',this)">RED</button>
+    <button class="t-yellow" onclick="pickTriage('YELLOW — delayed',this)">YELLOW</button>
+    <button class="t-green" onclick="pickTriage('GREEN — minor',this)">GREEN</button>
+    <button class="t-black" onclick="pickTriage('BLACK — expectant',this)">BLACK</button>
+  </div>
+  <button class="btn" onclick="addCasualty()" data-i18n="addCas">＋ Add casualty with trauma ID + QR wristband</button>
+  <div id="casList" style="margin-top:16px"></div>
+</section>
+
+<!-- HOSPITALS -->
+<section id="hospitals">
+  <h2 data-i18n="hospH">Right-hospital routing</h2>
+  <p class="sub" data-i18n="hospSub">Send the patient to a hospital that can actually treat them first time — and send the emergency summary ahead so the team is ready. Demo hospitals and ETAs.</p>
+  <label for="need" data-i18n="need">What does this patient need most?</label>
+  <select id="need" onchange="renderHospitals()">
+    <option value="trauma">Trauma / emergency surgery</option>
+    <option value="cardiac">Cardiac (cath lab)</option>
+    <option value="blood">Blood bank (rare group)</option>
+    <option value="obstetric">Obstetric / pregnancy</option>
+    <option value="paediatric">Paediatric</option>
+    <option value="burns">Burns</option>
+    <option value="icu">ICU</option>
+  </select>
+  <div class="grid g2" id="hospList" style="margin-top:16px"></div>
+</section>
+
+<!-- FAMILY -->
+<section id="family">
+  <h2 data-i18n="famH">Family notification &amp; reunification</h2>
+  <p class="sub" data-i18n="famSub">The nominated family member gets simple status updates — identified, transferring, admitted — never the full medical record.</p>
+  <div id="familyArea">
+    <div class="alert teal" data-i18n="famNone">Identify a patient to enable family notification.</div>
+  </div>
+</section>
+
+<!-- AUDIT -->
+<section id="audit">
+  <h2 data-i18n="logH">Audit / access log</h2>
+  <p class="sub" data-i18n="logSub">Every sign-in, break-glass activation, identification and record view is recorded. In production this log is immutable and reviewed after every incident.</p>
+  <ul class="log" id="logList"></ul>
+  <p></p>
+  <button class="btn secondary" onclick="downloadLog()" data-i18n="dlLog">⬇ Download audit log (.txt)</button>
+</section>
+
+<!-- GITHUB -->
+<section id="github">
+  <h2 data-i18n="ghH">Put this on GitHub Pages — your own link</h2>
+  <p class="sub" data-i18n="ghSub">This whole prototype is one self-contained HTML file: no server, no database, no external calls. That is exactly what GitHub Pages hosts for free.</p>
+  <ol class="steps">
+    <li><strong>Download the file</strong> with the button below — it saves as <code>index.html</code>.</li>
+    <li>Sign in at <strong>github.com</strong> as <code>Bhanukandpal-bot</code>.</li>
+    <li>Click <strong>＋ → New repository</strong>, name it <code>medilink</code>, set it to <strong>Public</strong>, and create it.</li>
+    <li>Click <strong>uploading an existing file</strong> and upload <code>index.html</code>, then <strong>Commit changes</strong>.</li>
+    <li>Open <strong>Settings → Pages</strong>, under “Build and deployment” choose <strong>Deploy from a branch</strong>, branch <code>main</code>, folder <code>/ (root)</code>, and Save.</li>
+    <li>Wait 1–2 minutes. Your link will be <code>https://bhanukandpal-bot.github.io/medilink/</code> — just like your friend’s. Send it to anyone; it opens in Chrome.</li>
+  </ol>
+  <div class="alert amber"><strong>Before you publish:</strong> a GitHub Pages site is public — anyone with the link can see and copy the prototype. That is fine for this demo (all patients are fictional), but never put real patient data or your advanced private code in a public repository. Keep the real product in a private repo.</div>
+  <button class="btn" onclick="downloadSelf()" data-i18n="dlSelf">⬇ Download this prototype as index.html</button>
+</section>
+
+</div>
+<footer>MediLink prototype · Fictional demo data only · Scans, notifications and hospital ETAs are simulated · Not for real patient care</footer>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script>
+"use strict";
+/* ---------- Demo data (all fictional) ---------- */
+var PATIENTS = {
+  "MED-100234": {id:"MED-100234", name:"Anita Deshpande", age:47, sex:"Female", blood:"B+",
+    allergies:["Penicillin — SEVERE (anaphylaxis)"], allergyKeys:["penicillin","amoxicillin"],
+    conditions:["Type 2 diabetes","Hypertension"], meds:["Metformin 500 mg twice daily","Amlodipine 5 mg daily"],
+    flags:["Diabetic — check glucose"], contactName:"Suresh Deshpande (husband)", contactMasked:"+91 ••••• ••210", contactFull:"+91 98200 44210 (demo)",
+    doctor:"Dr. P. Rao, City General", fresh:"Verified 12 days ago", abha:"ABHA 91-XXXX-XXXX-0234 (demo)",
+    tier:"Emergency + history", duration:"2 hours", nominee:"Suresh Deshpande (husband)", revoked:false,
+    history:"Appendectomy 2019. No known cardiac disease. Last HbA1c 7.4% (demo)."},
+  "MED-100235": {id:"MED-100235", name:"Rajesh Kumar", age:62, sex:"Male", blood:"O+",
+    allergies:["Sulfa drugs — moderate rash"], allergyKeys:["sulfa"],
+    conditions:["Coronary artery disease — stent 2023","Hypertension"], meds:["Aspirin 75 mg daily — DO NOT STOP","Atorvastatin 40 mg nightly","Metoprolol 50 mg daily"],
+    flags:["CARDIAC — stent in place","Do not stop aspirin"], contactName:"Priya Kumar (daughter)", contactMasked:"+91 ••••• ••778", contactFull:"+91 98110 55778 (demo)",
+    doctor:"Dr. A. Khan, Heart Institute (demo)", fresh:"Verified 5 days ago", abha:"ABHA 91-XXXX-XXXX-0235 (demo)",
+    tier:"Emergency only", duration:"2 hours", nominee:"Priya Kumar (daughter)", revoked:false,
+    history:"Angioplasty with one stent, 2023. Ejection fraction 45% (demo)."},
+  "MED-100236": {id:"MED-100236", name:"Meera Nair", age:29, sex:"Female", blood:"A−",
+    allergies:["No known drug allergies"], allergyKeys:[],
+    conditions:["Pregnant — 28 weeks","Mild asthma"], meds:["Iron + folic acid daily","Salbutamol inhaler as needed"],
+    flags:["PREGNANT — 28 weeks","Rare blood group A− — alert blood bank early"], contactName:"Arun Nair (husband)", contactMasked:"+91 ••••• ••903", contactFull:"+91 97420 11903 (demo)",
+    doctor:"Dr. L. Thomas, City General", fresh:"Verified 3 days ago", abha:"ABHA 91-XXXX-XXXX-0236 (demo)",
+    tier:"Emergency + history", duration:"4 hours", nominee:"Arun Nair (husband)", revoked:false,
+    history:"First pregnancy, no complications so far. Asthma well controlled (demo)."},
+  "MED-100237": {id:"MED-100237", name:"Aarav Shetty", age:8, sex:"Male", blood:"AB+",
+    allergies:["Peanut — SEVERE (anaphylaxis)"], allergyKeys:["peanut"],
+    conditions:["Childhood asthma","Epilepsy — controlled"], meds:["Levetiracetam twice daily — DO NOT STOP","Salbutamol inhaler as needed"],
+    flags:["PAEDIATRIC — dose by weight (26 kg)","Carries EpiPen"], contactName:"Divya Shetty (mother)", contactMasked:"+91 ••••• ••456", contactFull:"+91 98860 33456 (demo)",
+    doctor:"Dr. N. Iyer, Children’s Hospital (demo)", fresh:"Verified 20 days ago", abha:"ABHA 91-XXXX-XXXX-0237 (demo)",
+    tier:"Full record", duration:"2 hours", nominee:"Divya Shetty (mother)", revoked:false,
+    history:"Two admissions for asthma (2024, 2025). Seizure-free 14 months (demo)."}
+};
+var HOSPITALS = [
+  {name:"City General Hospital (demo)", eta:9, km:3.2, caps:["trauma","icu","blood","obstetric"], note:"24×7 emergency, ICU, blood bank, obstetrics"},
+  {name:"Heart Institute (demo)", eta:14, km:5.6, caps:["cardiac","icu"], note:"Cath lab, cardiac ICU"},
+  {name:"Children’s Hospital (demo)", eta:12, km:4.4, caps:["paediatric","icu"], note:"Paediatric emergency + PICU"},
+  {name:"District Trauma & Burns Centre (demo)", eta:18, km:7.9, caps:["trauma","burns","blood","icu"], note:"Trauma surgery, burns unit, blood bank"},
+  {name:"Women & Child Hospital (demo)", eta:11, km:4.0, caps:["obstetric","paediatric","blood"], note:"Obstetrics, NICU, blood bank"}
+];
+var MED_RULES = [
+  {med:"Ibuprofen", test:function(p){return /pregnant/i.test(p.conditions.join(" "));}, msg:"Avoid NSAIDs in pregnancy, especially after 20 weeks."},
+  {med:"Aspirin", test:function(p){return p.age<12;}, msg:"Avoid aspirin in children (Reye’s syndrome risk)."},
+  {med:"Sedative (midazolam)", test:function(p){return /asthma/i.test(p.conditions.join(" "));}, msg:"Caution: asthma — sedation can depress breathing. Monitor airway."},
+  {med:"Metformin", test:function(p){return !/diabetes/i.test(p.conditions.join(" "));}, msg:"No diabetes on record — confirm indication before giving."}
+];
+
+/* ---------- State (in-memory only; resets cleanly) ---------- */
+var state = {responder:null, breakGlassUntil:null, patient:null, injured:false, offline:false,
+             queue:0, triage:"RED — immediate", traumaSeq:1042, lang:"en", familyStep:0};
+var casualties = [
+  {tid:"TRM-1039", name:"Unknown male, ~40", triage:"RED — immediate", where:"Scene — Gate 2"},
+  {tid:"TRM-1040", name:"Unknown female, ~25", triage:"YELLOW — delayed", where:"Scene — Gate 2"},
+  {tid:"TRM-1041", name:"Child, ~6 (with mother)", triage:"GREEN — minor", where:"Triage point"}
+];
+var timer = null;
+
+function $(id){return document.getElementById(id);}
+function now(){return new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.remove("hidden");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.add("hidden");},3400);}
+function log(msg){
+  var li=document.createElement("li");
+  li.innerHTML="<time>"+now()+"</time> "+msg;
+  $("logList").insertBefore(li, $("logList").firstChild);
+}
+function initials(n){return n.split(" ").map(function(w){return w[0];}).join("").slice(0,2).toUpperCase();}
+
+/* ---------- Access ---------- */
+function signIn(){
+  var pin=$("pin").value.trim();
+  if(pin.length<4){toast("Enter any 4-digit PIN for the demo.");$("pin").focus();return;}
+  state.responder=$("responder").value;
+  $("signinBox").classList.add("hidden");
+  $("signedBox").classList.remove("hidden");
+  $("signedMsg").textContent="✓ Signed in as "+state.responder+" · device bound (simulated)";
+  log("Responder signed in: <strong>"+state.responder+"</strong>");
+  toast("Signed in. Now activate break-glass access.");
+}
+function activateBreakGlass(){
+  state.breakGlassUntil=Date.now()+2*60*60*1000;
+  $("bgBtn").classList.add("hidden"); $("bgEnd").classList.remove("hidden");
+  $("bgStatus").innerHTML='<div class="alert amber">⚠ Break-glass ACTIVE for “'+$("incident").value+'”. Family nominee will be notified on identification. This access will be reviewed.</div>';
+  log("⚠ <strong>Break-glass activated</strong> — "+$("incident").value+" — by "+state.responder);
+  clearInterval(timer);
+  timer=setInterval(tick,1000); tick();
+  toast("Break-glass access active for 2 hours.");
+}
+function tick(){
+  if(!state.breakGlassUntil){$("countdown").textContent="— : — : —";return;}
+  var s=Math.max(0,Math.floor((state.breakGlassUntil-Date.now())/1000));
+  var h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=s%60;
+  $("countdown").textContent=h+" : "+String(m).padStart(2,"0")+" : "+String(sec).padStart(2,"0");
+  if(s===0){endBreakGlass(true);}
+}
+function endBreakGlass(expired){
+  state.breakGlassUntil=null; clearInterval(timer); tick();
+  $("bgBtn").classList.remove("hidden"); $("bgEnd").classList.add("hidden");
+  $("bgStatus").innerHTML='<div class="alert teal">Break-glass access '+(expired?"expired automatically":"ended")+'. Record views are now locked again.</div>';
+  log("Break-glass access "+(expired?"expired":"ended")+".");
+}
+function gateOk(){
+  if(!state.responder){toast("Sign in as a responder first (step 1).");document.querySelector("#access").scrollIntoView({behavior:"smooth"});return false;}
+  if(!state.breakGlassUntil){toast("Activate break-glass access first — the patient cannot consent.");document.querySelector("#access").scrollIntoView({behavior:"smooth"});return false;}
+  return true;
+}
+
+/* ---------- Identification ---------- */
+function toggleInjury(){
+  state.injured=!state.injured;
+  var b=$("injuryToggle");
+  b.textContent="🩹 Simulate injured / burnt fingers: "+(state.injured?"ON":"OFF");
+  b.setAttribute("aria-pressed", state.injured);
+}
+function scan(method){
+  if(!gateOk())return;
+  var p=PATIENTS[$("simTarget").value];
+  $("scanArea").innerHTML='<div class="scanbox"><div class="ring"></div><strong>Scanning — '+method+'…</strong><br><span class="small">Simulated scan</span></div>';
+  log("Identification attempted via "+method+".");
+  setTimeout(function(){
+    if(method==="Fingerprint" && state.injured){
+      $("scanArea").innerHTML='<div class="alert red">✕ Fingerprint match FAILED — fingers injured / burnt / bloodied. This is why MediLink never relies on one method.</div>'+
+        '<p><strong>Fall back now:</strong></p><div class="row">'+
+        '<button class="btn" onclick="scan(\'Iris scan\')">👁 Try iris scan</button>'+
+        '<button class="btn secondary" onclick="scan(\'QR / NFC wristband\')">⌗ Try QR / NFC wristband</button>'+
+        '<button class="btn ghost" onclick="unknownPatient()">? Unknown-patient trauma ID</button></div>';
+      log("✕ Fingerprint failed (injured fingers) — fallback offered.");
+      return;
+    }
+    var conf = method==="QR / NFC wristband" ? 100 : method==="Iris scan" ? 98 : 97;
+    showMatch(p, method, conf);
+  },1100);
+}
+function manualLookup(){
+  if(!gateOk())return;
+  var id=$("manualId").value.trim().toUpperCase();
+  var p=PATIENTS[id];
+  if(!p){
+    $("scanArea").innerHTML='<div class="alert amber">No enrolled record found for “'+id+'”. Check the ID, try another method, or create an unknown-patient trauma ID.</div>';
+    log("Manual lookup failed for ID "+id+".");
+    return;
+  }
+  showMatch(p,"Manual ID / ABHA",100);
+}
+function showMatch(p, method, conf){
+  $("scanArea").innerHTML=
+    '<div class="alert teal"><strong>Possible match — '+conf+'% confidence</strong> via '+method+'. Confirm this is the person in front of you before opening the record.</div>'+
+    '<div class="ecard"><div class="ecard-head"><div class="avatar">'+initials(p.name)+'</div>'+
+    '<div><h3>'+p.name+'</h3><div>'+p.id+' · '+p.age+' yrs · '+p.sex+'</div><div class="small">'+p.abha+'</div></div>'+
+    '<div class="blood"><span>BLOOD</span><b>'+p.blood+'</b></div></div></div>'+
+    '<p></p><div class="row">'+
+    '<button class="btn" onclick="confirmPatient(\''+p.id+'\',\''+method+'\','+conf+')">✓ Yes — this is the patient. Open emergency card</button>'+
+    '<button class="btn ghost" onclick="rejectMatch()">✕ Not this person</button></div>';
+  log("Match proposed: "+p.name+" ("+p.id+") via "+method+", "+conf+"% confidence — awaiting human confirmation.");
+}
+function rejectMatch(){
+  $("scanArea").innerHTML='<div class="alert amber">Match rejected. No record opened. Try another identification method.</div>';
+  log("Proposed match rejected by responder. No record opened.");
+}
+function unknownPatient(){
+  if(!gateOk())return;
+  var tid="TRM-"+(++state.traumaSeq);
+  casualties.unshift({tid:tid,name:"Unknown patient (just created)",triage:"RED — immediate",where:"Scene"});
+  renderCasualties();
+  $("scanArea").innerHTML='<div class="alert amber"><strong>Unknown patient — temporary trauma ID '+tid+' created.</strong> Print/tag a QR wristband with this ID, treat on clinical findings, and merge with the real record when identity is confirmed. Added to calamity list below.</div>';
+  log("Unknown patient given temporary trauma ID <strong>"+tid+"</strong>.");
+  toast("Trauma ID "+tid+" created.");
+}
+function confirmPatient(id, method, conf){
+  state.patient=PATIENTS[id];
+  state.familyStep=1;
+  $("scanArea").innerHTML='<div class="alert green">✓ Identity confirmed by responder ('+method+', '+conf+'%). Emergency card open below.</div>';
+  log("✓ Identity confirmed: <strong>"+state.patient.name+"</strong> ("+id+") via "+method+". Emergency card viewed under break-glass.");
+  log("Family nominee notification queued for "+state.patient.nominee+" (simulated).");
+  renderCard(); renderConsent(); renderFamily();
+  document.querySelector("#card").scrollIntoView({behavior:"smooth"});
+  toast("Emergency card open: "+state.patient.name+", blood "+state.patient.blood);
+}
+
+/* ---------- Emergency card ---------- */
+function renderCard(){
+  var p=state.patient; if(!p)return;
+  var severe=p.allergies.filter(function(a){return /SEVERE/.test(a);});
+  var html='<div class="ecard"><div class="ecard-head"><div class="avatar">'+initials(p.name)+'</div>'+
+    '<div><h3>'+p.name+'</h3><div>'+p.id+' · '+p.age+' yrs · '+p.sex+'</div>'+
+    '<div>'+p.flags.map(function(f){return '<span class="pill amber">'+f+'</span>';}).join(" ")+'</div></div>'+
+    '<div class="blood"><span>BLOOD GROUP</span><b>'+p.blood+'</b></div></div><div class="ecard-body">';
+  if(severe.length){
+    html+='<div class="donot">⛔ ALLERGIES — DO NOT GIVE: '+severe.join(" · ").toUpperCase()+'</div>';
+  }
+  html+='<dl class="kv">'+
+    '<dt>Allergies</dt><dd>'+p.allergies.join("; ")+'</dd>'+
+    '<dt>Conditions</dt><dd>'+p.conditions.join("; ")+'</dd>'+
+    '<dt>Current medicines</dt><dd>'+p.meds.join("; ")+'</dd>'+
+    '<dt>Treating doctor</dt><dd>'+p.doctor+'</dd>'+
+    '<dt>Emergency contact</dt><dd>'+p.contactName+' · <span id="contactNum">'+p.contactMasked+'</span> '+
+      '<button class="btn secondary" style="width:auto;padding:8px 16px;min-height:44px" onclick="revealContact()">Reveal / call (simulated)</button></dd>'+
+    '<dt>Data freshness</dt><dd><span class="pill teal">'+p.fresh+'</span> <span class="small">If stale, re-verify allergies &amp; medicines with family.</span></dd>'+
+    '</dl>';
+  if(p.revoked){
+    html+='<div class="alert amber">Consent Passport REVOKED by patient — extra history is locked. Emergency essentials above remain visible under break-glass for life-saving care, and this access is flagged for review.</div>';
+  } else if(p.tier==="Emergency only"){
+    html+='<div class="alert teal">Consent tier: <strong>Emergency only</strong> — history beyond this card is locked by the patient’s Consent Passport.</div>';
+  } else {
+    html+='<h3>History (allowed by Consent Passport: '+p.tier+')</h3><p>'+p.history+'</p>';
+  }
+  html+='</div></div>';
+  $("cardArea").innerHTML=html;
+  $("safetyResult").innerHTML="";
+}
+function revealContact(){
+  var p=state.patient; if(!p)return;
+  $("contactNum").textContent=p.contactFull;
+  log("Emergency contact revealed for "+p.name+" (masked calling in production).");
+  toast("Calling "+p.contactName+"… (simulated)");
+}
+function checkMedicine(){
+  var p=state.patient;
+  if(!p){$("safetyResult").innerHTML='<div class="alert amber">Identify and confirm a patient first.</div>';return;}
+  var med=$("medSelect").value, key=med.toLowerCase();
+  var hits=[];
+  p.allergyKeys.forEach(function(k){ if(key.indexOf(k)>-1) hits.push("ALLERGY: "+p.name+" has a recorded allergy matching "+med+" — "+p.allergies.join("; ")); });
+  if(key==="amoxicillin" && p.allergyKeys.indexOf("penicillin")>-1) hits.push("CROSS-REACTION: amoxicillin is a penicillin-class antibiotic — severe penicillin allergy on record.");
+  MED_RULES.forEach(function(r){ if(r.med===med && r.test(p)) hits.push(r.msg); });
+  if(hits.length){
+    $("safetyResult").innerHTML='<div class="alert red">⛔ DO NOT GIVE '+med.toUpperCase()+'<br>'+hits.join("<br>")+'</div>';
+    log("⛔ Safety engine BLOCKED "+med+" for "+p.name+".");
+  } else {
+    $("safetyResult").innerHTML='<div class="alert green">✓ No allergy or condition conflict found for '+med+' in '+p.name+'’s emergency record. Still confirm dose, route and clinical indication.</div>';
+    log("Safety check passed: "+med+" for "+p.name+".");
+  }
+}
+
+/* ---------- Consent Passport ---------- */
+function renderConsent(){
+  var p=state.patient; if(!p)return;
+  $("consentArea").innerHTML=
+    '<p><strong>'+p.name+'</strong> ('+p.id+') set this passport while healthy:</p>'+
+    '<dl class="kv">'+
+    '<dt>Sharing tier</dt><dd>'+p.tier+'</dd>'+
+    '<dt>Access duration</dt><dd>'+p.duration+' per incident</dd>'+
+    '<dt>Family nominee</dt><dd>'+p.nominee+' — notified on every break-glass access</dd>'+
+    '<dt>Status</dt><dd>'+(p.revoked?'<span class="pill red">REVOKED</span>':'<span class="pill green">ACTIVE</span>')+'</dd></dl>'+
+    '<label for="tierSel">Change tier (as the patient would, in their app)</label>'+
+    '<select id="tierSel">'+
+      ["Emergency only","Emergency + history","Full record"].map(function(t){
+        return '<option'+(t===p.tier?" selected":"")+'>'+t+'</option>';}).join("")+
+    '</select><p></p><div class="row">'+
+    '<button class="btn secondary" onclick="saveTier()">Save tier</button>'+
+    (p.revoked
+      ? '<button class="btn" onclick="toggleRevoke(false)">Reactivate passport</button>'
+      : '<button class="btn danger" onclick="toggleRevoke(true)">Revoke passport</button>')+
+    '</div><p class="small">Watch the emergency card above: revoking or choosing “Emergency only” locks the extra history instantly.</p>';
+}
+function saveTier(){
+  state.patient.tier=$("tierSel").value;
+  log("Consent Passport tier changed to “"+state.patient.tier+"” for "+state.patient.name+".");
+  renderCard(); renderConsent(); toast("Consent tier saved: "+state.patient.tier);
+}
+function toggleRevoke(revoke){
+  state.patient.revoked=revoke;
+  log("Consent Passport "+(revoke?"<strong>REVOKED</strong>":"reactivated")+" for "+state.patient.name+".");
+  renderCard(); renderConsent();
+  toast(revoke?"Passport revoked — history locked.":"Passport reactivated.");
+}
+
+/* ---------- Calamity ---------- */
+function toggleOffline(){
+  state.offline=!state.offline;
+  var b=$("offlineToggle");
+  b.textContent=state.offline?"📴 Network: OFFLINE — working on-device":"📶 Network: ONLINE";
+  b.setAttribute("aria-pressed", state.offline);
+  log(state.offline?"Network lost — calamity mode continues offline, records will queue.":"Network restored.");
+  toast(state.offline?"Offline. Records will queue safely.":"Back online — you can sync now.");
+}
+function pickTriage(t,btn){
+  state.triage=t;
+  var btns=$("triageRow").querySelectorAll("button");
+  for(var i=0;i<btns.length;i++)btns[i].classList.remove("sel");
+  btn.classList.add("sel");
+}
+function addCasualty(){
+  var name=$("casName").value.trim()||"Unknown casualty";
+  var tid="TRM-"+(++state.traumaSeq);
+  casualties.unshift({tid:tid,name:name,triage:state.triage,where:"Triage point"});
+  $("casName").value="";
+  if(state.offline){state.queue++; $("queueCount").textContent=state.queue;}
+  renderCasualties();
+  log("Casualty added: <strong>"+tid+"</strong> — "+name+" — "+state.triage+(state.offline?" (queued offline)":"")+". QR wristband ready to print/tag.");
+  toast(tid+" added ("+state.triage+")"+(state.offline?" — queued offline":""));
+}
+function renderCasualties(){
+  $("casList").innerHTML=casualties.map(function(c){
+    var cls=c.triage.indexOf("RED")===0?"red":c.triage.indexOf("YELLOW")===0?"amber":c.triage.indexOf("GREEN")===0?"green":"teal";
+    return "<div class='cas'><strong>"+c.tid+"</strong><span class='who'>"+c.name+"<small>"+c.where+"</small></span><span class='pill "+cls+"'>"+c.triage+"</span></div>";
+  }).join("");
+}
+function syncQueue(){
+  if(state.offline){toast("Still offline — records stay safely queued on this device.");return;}
+  if(state.queue===0){toast("Nothing queued. Add a casualty while offline to see the queue.");return;}
+  log("⟳ Synced "+state.queue+" queued record(s) to the incident server (simulated).");
+  toast(state.queue+" record(s) synced.");
+  state.queue=0; $("queueCount").textContent=0;
+}
+
+/* ---------- Hospitals ---------- */
+function renderHospitals(){
+  var need=$("need").value;
+  var sorted=HOSPITALS.slice().sort(function(a,b){
+    var am=a.caps.indexOf(need)>-1?0:1, bm=b.caps.indexOf(need)>-1?0:1;
+    return am-bm || a.eta-b.eta;
+  });
+  $("hospList").innerHTML=sorted.map(function(h,i){
+    var match=h.caps.indexOf(need)>-1;
+    return '<div class="hosp'+(i===0&&match?" rec":"")+'">'+
+      (i===0&&match?'<span class="pill green">★ RECOMMENDED</span> ':"")+
+      (match?'<span class="pill teal">Has what this patient needs</span>':'<span class="pill amber">Missing needed capability</span>')+
+      '<h3 style="margin:8px 0 4px">'+h.name+'</h3>'+
+      '<p style="margin:0"><strong>ETA '+h.eta+' min</strong> · '+h.km+' km<br><span class="small">'+h.note+'</span></p><p></p>'+
+      '<button class="btn '+(i===0&&match?"":"secondary")+'" onclick="sendAhead(\''+h.name.replace(/'/g,"")+'\')">Send emergency summary ahead</button></div>';
+  }).join("");
+}
+function sendAhead(hosp){
+  var p=state.patient;
+  if(!p){toast("Identify a patient first, then send their summary ahead.");return;}
+  state.familyStep=Math.max(state.familyStep,2); renderFamily();
+  log("Emergency summary sent ahead to <strong>"+hosp+"</strong> for "+p.name+" — blood "+p.blood+", allergies: "+p.allergies.join("; ")+" (simulated).");
+  toast("Summary sent to "+hosp+" — team alerted (simulated).");
+}
+
+/* ---------- Family ---------- */
+function renderFamily(){
+  var p=state.patient; if(!p)return;
+  var steps=["Identified at scene","Being transferred to hospital","Admitted — family may visit / call the desk"];
+  var items=steps.map(function(s,i){
+    return '<li class="'+(i<state.familyStep?"done":"")+'"><strong>'+s+'</strong>'+(i<state.familyStep?' <span class="pill green">done</span>':"")+"</li>";
+  }).join("");
+  $("familyArea").innerHTML=
+    '<p>Nominee: <strong>'+p.nominee+'</strong> · Reunification code: <code>ML-'+p.id.slice(4)+'</code> <span class="small">(family quote this code at any hospital desk)</span></p>'+
+    '<ul class="timeline">'+items+'</ul><p></p><div class="row">'+
+    '<button class="btn" onclick="notifyFamily()">Notify nominee now (simulated SMS/WhatsApp)</button>'+
+    '<button class="btn secondary" onclick="advanceFamily()">Advance status →</button></div>';
+}
+function notifyFamily(){
+  var p=state.patient; if(!p)return;
+  log("Family notification sent to "+p.nominee+" — status update only, no medical details (simulated).");
+  toast("Nominee notified (simulated).");
+}
+function advanceFamily(){
+  if(state.familyStep<3)state.familyStep++;
+  renderFamily();
+  log("Family status updated for "+state.patient.name+" (step "+state.familyStep+" of 3).");
+}
+
+/* ---------- Language + voice ---------- */
+var I18N={
+ en:{tag:"Emergency identification when the patient cannot speak",read:"Read emergency card aloud",reset:"Reset demo",
+ navAccess:"1 · Responder access",navId:"2 · Identify patient",navCard:"3 · Emergency card",navConsent:"Consent Passport",navCalamity:"Calamity mode",navHosp:"Hospital routing",navFamily:"Family",navLog:"Audit log",navGh:"GitHub Pages",
+ accessH:"Responder access",idH:"Identify the patient — identity ladder",cardH:"Emergency card — one glance, 10 seconds",
+ consentH:"Emergency Consent Passport",calH:"Calamity mode — many casualties, no network",hospH:"Right-hospital routing",
+ famH:"Family notification & reunification",logH:"Audit / access log",ghH:"Put this on GitHub Pages — your own link"},
+ hi:{tag:"जब मरीज़ बोल न सके, तब आपातकालीन पहचान",read:"आपातकालीन कार्ड सुनाएँ",reset:"डेमो रीसेट करें",
+ navAccess:"1 · रेस्पॉन्डर एक्सेस",navId:"2 · मरीज़ की पहचान",navCard:"3 · आपातकालीन कार्ड",navConsent:"सहमति पासपोर्ट",navCalamity:"आपदा मोड",navHosp:"अस्पताल चयन",navFamily:"परिवार",navLog:"ऑडिट लॉग",navGh:"GitHub Pages",
+ accessH:"रेस्पॉन्डर एक्सेस",idH:"मरीज़ की पहचान — पहचान की सीढ़ी",cardH:"आपातकालीन कार्ड — एक नज़र, 10 सेकंड",
+ consentH:"आपातकालीन सहमति पासपोर्ट",calH:"आपदा मोड — कई घायल, नेटवर्क नहीं",hospH:"सही अस्पताल तक पहुँचाना",
+ famH:"परिवार को सूचना और मिलन",logH:"ऑडिट / एक्सेस लॉग",ghH:"इसे GitHub Pages पर डालें — आपका अपना लिंक"}
+};
+function setLang(lang){
+  state.lang=lang;
+  document.documentElement.lang=lang;
+  $("langEn").classList.toggle("on",lang==="en");
+  $("langHi").classList.toggle("on",lang==="hi");
+  var dict=I18N[lang];
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    var k=el.getAttribute("data-i18n");
+    if(dict[k])el.textContent=dict[k];
+  });
+  log("Language switched to "+(lang==="hi"?"Hindi":"English")+".");
+}
+function readAloud(){
+  var p=state.patient;
+  if(!("speechSynthesis" in window)){toast("Read-aloud is not supported in this browser.");return;}
+  var text;
+  if(!p){text=state.lang==="hi"?"अभी कोई मरीज़ पहचाना नहीं गया है।":"No patient identified yet. Identify the patient first.";}
+  else if(state.lang==="hi"){
+    text="मरीज़ "+p.name+"। ब्लड ग्रुप "+p.blood+"। एलर्जी: "+p.allergies.join(", ")+"। बीमारियाँ: "+p.conditions.join(", ")+"। दवाइयाँ: "+p.meds.join(", ")+"।";
+  } else {
+    text="Patient "+p.name+". Blood group "+p.blood+". Allergies: "+p.allergies.join(", ")+". Conditions: "+p.conditions.join(", ")+". Medicines: "+p.meds.join(", ")+". Emergency contact "+p.contactName+".";
+  }
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(text);
+  u.lang=state.lang==="hi"?"hi-IN":"en-IN"; u.rate=0.95;
+  speechSynthesis.speak(u);
+  log("Emergency card read aloud ("+(state.lang==="hi"?"Hindi":"English")+").");
+}
+
+/* ---------- Downloads / reset ---------- */
+function downloadBlob(content, filename, type){
+  var blob=new Blob([content],{type:type});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+function downloadSelf(){
+  var html="<!doctype html>\n"+document.documentElement.outerHTML;
+  downloadBlob(html,"index.html","text/html");
+  log("Prototype downloaded as index.html for GitHub Pages.");
+  toast("index.html downloaded — upload it to your GitHub repo.");
+}
+function downloadLog(){
+  var lines=[];
+  document.querySelectorAll("#logList li").forEach(function(li){lines.push(li.textContent);});
+  downloadBlob("MediLink audit log (demo)\n\n"+lines.reverse().join("\n"),"medilink-audit-log.txt","text/plain");
+}
+function resetDemo(){ location.reload(); }
+
+/* ---------- Init ---------- */
+renderCasualties();
+renderHospitals();
+log("MediLink prototype loaded. All patients are fictional demo records.");
+</script>
+</body>
+</html>
